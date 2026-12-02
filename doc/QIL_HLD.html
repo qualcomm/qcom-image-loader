@@ -480,8 +480,7 @@
 │   ├── util/                # Threading, event queues, messaging
 │   └── external/            # Vendored third-party libraries
 │       ├── kLogger/         #     Header-only logging library
-│       ├── libxml2-win-build/
-│       └── libiconv-win-build/
+│       └── libxml2-win-build/
 ├── doc/                     # Documentation (User Guide, HLD, etc.)
 └── build/                   # CMake build output (generated)</pre>
 
@@ -800,8 +799,7 @@
       <tr><td><strong>Linux Compiler</strong></td><td>GCC / G++</td><td>C++17-capable</td><td>Linux x86_64 compilation</td></tr>
       <tr><td><strong>USB Library</strong></td><td>libusb</td><td>1.0.27</td><td>Cross-platform USB bulk I/O; statically linked</td></tr>
       <tr><td><strong>XML Parsing</strong></td><td>libxml2</td><td>system / vendored</td><td>Parsing rawprogram.xml, patch.xml, provision.xml</td></tr>
-      <tr><td><strong>Character Encoding</strong></td><td>libiconv</td><td>vendored (Win)</td><td>Character encoding conversion for libxml2 on Windows</td></tr>
-      <tr><td><strong>Compression</strong></td><td>liblzma / libz</td><td>system</td><td>Transparent decompression of compressed firmware images</td></tr>
+      <tr><td><strong>Windows XML Build</strong></td><td>libxml2</td><td>2.13.5</td><td>Built-in encoding conversion; iconv, zlib, and liblzma disabled</td></tr>
       <tr><td><strong>Logging</strong></td><td>kLogger</td><td>internal</td><td>Structured, level-filtered log output; header-only</td></tr>
       <tr><td><strong>Windows SDK</strong></td><td>Windows 11 SDK</td><td>10.0.22621.0</td><td>WinUSB and platform API headers for qds_win</td></tr>
     </tbody>
@@ -890,10 +888,8 @@ cmake --build .</pre>
     <thead><tr><th>Component</th><th>License</th><th>Link Method</th><th>Compliance Artifact</th></tr></thead>
     <tbody>
       <tr><td>QIL</td><td>BSD 3-Clause</td><td>N/A (source)</td><td><code>LICENSE.txt</code></td></tr>
-      <tr><td>libusb 1.0.27</td><td>LGPL-2.1-or-later</td><td>Static</td><td><code>LICENSES/libusb-1.0-LGPL-2.1.txt</code>, <code>doc/LGPL-COMPLIANCE.md</code></td></tr>
+      <tr><td>libusb 1.0.27</td><td>LGPL-2.1-or-later</td><td>Static</td><td>GNU LGPL-2.1 text, <code>doc/LGPL-COMPLIANCE.md</code></td></tr>
       <tr><td>libxml2</td><td>MIT</td><td>Static / System</td><td><code>THIRD_PARTY_NOTICES.md</code></td></tr>
-      <tr><td>libiconv</td><td>LGPL-2.1</td><td>Static (Windows)</td><td><code>THIRD_PARTY_NOTICES.md</code></td></tr>
-      <tr><td>liblzma / libz</td><td>Public Domain / zlib</td><td>Static / System</td><td><code>THIRD_PARTY_NOTICES.md</code></td></tr>
       <tr><td>kLogger</td><td>Internal</td><td>Header-only</td><td>Included in source</td></tr>
     </tbody>
   </table>

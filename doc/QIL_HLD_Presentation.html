@@ -554,8 +554,7 @@
         <tr><td><strong>Language</strong></td><td>C++17</td><td>All production source code</td><td>Modern C++ standards throughout</td></tr>
         <tr><td><strong>Build System</strong></td><td>CMake 3.15+</td><td>Cross-platform build configuration</td><td>Out-of-tree builds; multi-platform targets</td></tr>
         <tr><td><strong>USB Library</strong></td><td>libusb 1.0.27</td><td>Cross-platform USB I/O</td><td>LGPL-2.1; statically linked</td></tr>
-        <tr><td><strong>XML Parsing</strong></td><td>libxml2 + libiconv</td><td>Firehose command parsing</td><td>rawprogram.xml / patch.xml</td></tr>
-        <tr><td><strong>Compression</strong></td><td>liblzma · libz</td><td>Image compression support</td><td>Transparent decompression during transfer</td></tr>
+        <tr><td><strong>XML Parsing</strong></td><td>libxml2</td><td>Firehose command parsing</td><td>rawprogram.xml / patch.xml; Windows build excludes iconv, zlib, and liblzma</td></tr>
         <tr><td><strong>Logging</strong></td><td>kLogger</td><td>Structured log output</td><td>Header-only custom library</td></tr>
         <tr><td><strong>Windows Build</strong></td><td>MSVC v142 (VS 2019)</td><td>Windows x64 &amp; ARM64 compilation</td><td>WDK for driver-level USB access</td></tr>
         <tr><td><strong>Linux Build</strong></td><td>GCC / G++</td><td>Linux x86_64 compilation</td><td>Kernel USB drivers (CDC/ACM)</td></tr>

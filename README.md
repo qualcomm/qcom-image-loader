@@ -93,9 +93,7 @@ Qualcomm Image Loader (QIL) is a tool for building and managing Qualcomm device 
      libudev-dev \
      uuid-dev \
      pkg-config \
-     zlib1g-dev \
-     build-essential \
-     libxml2-dev
+     build-essential
    ```
 
 2. Verify installation:
@@ -135,7 +133,6 @@ Qualcomm Image Loader (QIL) is a tool for building and managing Qualcomm device 
 │   ├── exports/            # Export definitions
 │   ├── external/           # External dependencies
 │   │   ├── kLogger/        # Logging library
-│   │   ├── libiconv-win-build/  # Character encoding conversion library
 │   │   └── libxml2-win-build/   # XML parsing library
 │   ├── function/           # Function implementations
 │   ├── platform/           # Platform-specific abstractions
@@ -195,7 +192,7 @@ Qualcomm Image Loader is licensed under the [BSD-3-Clause-Clear License](https:/
 
 qil incorporates third-party libraries under their own licenses. In particular it dynamically links **libusb-1.0** (<https://libusb.info>), which is licensed under the **GNU Lesser General Public License v2.1 or later** (LGPL-2.1-or-later).
 
-- A verbatim copy of the LGPL-2.1 license text is at [`LICENSES/libusb-1.0-LGPL-2.1.txt`](LICENSES/libusb-1.0-LGPL-2.1.txt).
+- The LGPL-2.1 license text is available from the [GNU Project](https://www.gnu.org/licenses/old-licenses/lgpl-2.1.txt).
 - A full inventory of third-party components and their licenses is in [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md).
 - Guidance on how qil itself complies with LGPL §6 and what downstream redistributors of `qil` binaries must do is in [`doc/LGPL-COMPLIANCE.md`](doc/LGPL-COMPLIANCE.md).
 

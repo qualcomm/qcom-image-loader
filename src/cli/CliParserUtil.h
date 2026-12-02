@@ -12,7 +12,7 @@ public:
    /**
     * @brief Parse boolean value
     *
-    * Accepts: TRUE/FALSE, true/false, True/False, 1/0
+    * Accepts: TRUE/FALSE, 1/0, YES/NO (case-insensitive)
     *
     * @param value String value
     * @return Boolean value
@@ -23,7 +23,7 @@ public:
    /**
     * @brief Parse memory type
     *
-    * @param value String value (UFS, EMMC, NAND, SPINOR)
+    * @param value String value (UFS, EMMC, NAND, NVME, SPINOR, SATA)
     * @return Memory type enum
     * @throws std::invalid_argument if value is not a valid memory type
     */

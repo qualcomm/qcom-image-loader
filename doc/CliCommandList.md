@@ -31,7 +31,7 @@ A device can be set into EDL mode via the following methods:<br>
 ## 1. Software Download
 | Command | Description | Required Argument | Optional Argument |
 | --------| ------------| ----------------- | ----------------- | 
-| `--create-flash-build-vip-digest` | Command used to create flash build VIP digest. Offline process, no device needed | --build<br>--memory-type<br>--out<br>--reset | --slot<br>--erase<br>--cdt<br>--validation-mode<br>--raw-program<br>--patch-program<br>--digest-header-type<br>--port-trace<br>--verbose |
+| `--create-flash-build-vip-digest` | Command used to create flash build VIP digest. Offline process, no device needed | --build<br>--memory-type<br>--out<br>--reset | --slot<br>--erase<br>--partition-index<br>--cdt<br>--validation-mode<br>--raw-program<br>--patch-program<br>--digest-header-type<br>--port-trace<br>--verbose |
 | `--create-ufs-provision-vip-digest` | Command used to create UFS provision VIP digest. Offline process, no device needed | --out<br>--ufs-provision-xml | --slot<br>--digest-header-type<br>--port-trace<br>--verbose |
 | `--create-validation-digest` | Command used to create build validation digest. Offline process, no device needed | --build<br>--memory-type<br>--out | --raw-program<br>--port-trace<br>--verbose |
 | `--flatten-meta` | Command used to flatten a meta-build into partition images and configuration files. Offline process, no device needed | --meta-build<br>--memory-type<br>--flavor | --sku<br>--verbose |
@@ -63,15 +63,15 @@ A device can be set into EDL mode via the following methods:<br>
 | `--image-path` | `<BINARY_IMAGE_FILE_PATH>` | Specify binary image path for --send-image. |
 | `--json` || Output devices list in json format. Will output to console if no --out path is provided. |
 | `--lun` | `<LUN_NUMBER>` | Configure partition index for --send-image. |
-| `--memory-type` | `<UFS\|EMMC\|NAND\|SPINOR\|SATA>` | Specify type of flash memory on the target device. |
+| `--memory-type` | `<UFS\|EMMC\|NAND\|NVME\|SPINOR\|SATA>` | Specify type of flash memory on the target device. |
 | `--out` | `<DIR_PATH_FOR_READ>` | Output path to save generated digest file or device list in a json file. Must be used inside create vip digest or build validation digest process or list devices process. |
-| `--partition-index` | `<COMMA_SPERATED_PARTITION_INDEXES_LIST>` | Comma-separated list of partition indexes to erase during download, erase partition only or get flash info.<br>•**Flash Images**: Only erase specified partition, but this does not impact the download partition which is configured by rawprogram<br>•**Get flash info**: Specify the partition index to get information on<br>•**Erase flash only**: Specify the flash partition to be erased. |
+| `--partition-index` | `<COMMA_SPERATED_PARTITION_INDEXES_LIST>` | Comma-separated partition indexes for download or VIP digest erases, partition erase, or flash-info queries. Use with `--erase` for downloads and VIP digest generation.<br>•**Flash Images or VIP digest generation**: Only erase specified partitions; this does not impact the download partition configured by rawprogram<br>•**Get flash info**: Specify the partition indexes to get information on<br>•**Erase flash only**: Specify the flash partitions to be erased. |
 | `--patch-program` | `<SEMICOLON_SPERATED_PATCH_XML_FILE_NAME_LIST>` | Semicolon-separated list of patch XML files. Specify dedicated XML files to override auto-detection of patch files, only used in download build. |
 | `--preserve-partitions` | `<INDEX>:<NAME1>,<NAME2>,...;<INDEX>:...` | Partitions to preserve (backup and restore) during flash. Format: semicolon-separated groups of `<index>:<name1>,<name2>,...` where index is a LUN number or `x` for auto-find.<br>•Partitions are backed up before flash and restored after download completes.<br>•Not supported with VIP or single-image mode. |
 | `--port-trace` || Enable port trace logging. Writes raw TX/RX data to port-trace files in the log directory for protocol-level debugging. |
 | `--raw-program` | `<SEMICOLON_SPERATED_RAW_XML_FILE_NAME_LIST>` | Semicolon-separated list of rawprogram XML files. Specify dedicated XML file if you don't want to use default list, only used in download build & read images. |
 | `--read-image-path` | `<DIR_PATH_FOR_READ>` | Directory path to store read-out binary images:<br>•**Flash build**: Stores binaries read back from device during validation (validation-mode 1 or 3 only)<br>•**Read images**: Output directory for partition images read from device |
-| `--reset` | <true\|false>| Enable or disable reset device after firehose process completion. Device will remain in firehose mode if set to false. |
+| `--reset` | `<true\|false\|1\|0\|YES\|NO>` | Enable or disable reset device after firehose process completion. Device will remain in firehose mode if set to false. |
 | `--signed-digest` | `<SIGNED_DIGEST_FILE_PATH>` | Given absolute path or relative path to --build path for signed digest file, used for vip download. Signed digest file needs to be created before performing a VIP download. See Digest file creation section. |
 | `--skip-flash-if-data-matched` || Skip flashing a partition/image if the on-device data already matches a pre-created build validation digest file, using the on-device getsha256digest query (fast). Requires a Build Validation File (auto-discovered from --build path, same as --validation-mode=3/4) and device support for getsha256digest. |
 | `--skip-lun-info` || Enable skipping getting detailed LUN info for --get-flash-info. |
@@ -223,7 +223,7 @@ A device can be set into EDL mode via the following methods:<br>
 - **Create digest file for VIP download with slot 0**
 
   ```bash
-  qil --create-flash-build-vip-digest --build="<FLAT_BUILD>" --memory-type=UFS --erase --reset=true --slot=0 --out="<OUT_PATH>"
+  qil --create-flash-build-vip-digest --build="<FLAT_BUILD>" --memory-type=UFS --erase --partition-index="0,1,2,4,5,6" --reset=true --slot=0 --out="<OUT_PATH>"
   ```
 
 - **Create digest file for VIP download with elf header**
@@ -283,7 +283,7 @@ A device can be set into EDL mode via the following methods:<br>
 |--------|----------|-------------|
 | `--flatten` | (no argument) | Trigger flattening mode. |
 | `--build` | `"<META_BUILD>/contents.xml"` | Path to the meta‑build contents XML. |
-| `--memory-type` | `UFS\|EMMC\|NAND\|SPINOR\|SATA` | Target memory type. |
+| `--memory-type` | `UFS\|EMMC\|NAND\|NVME\|SPINOR\|SATA` | Target memory type. |
 | `--flavor` | `asic` | Build flavor (e.g., **asic**). |
 | `--out` | `<OUT_PATH>` | Output directory for the flat build. |
 

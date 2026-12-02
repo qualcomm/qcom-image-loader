@@ -37,7 +37,6 @@ typedef unsigned char xmlChar;
 /*
  * xmlChar handling
  */
-
 XMLPUBFUN xmlChar *
                 xmlStrdup                (const xmlChar *cur);
 XMLPUBFUN xmlChar *
@@ -61,17 +60,9 @@ XMLPUBFUN const xmlChar *
 XMLPUBFUN const xmlChar *
                 xmlStrcasestr            (const xmlChar *str,
                                          const xmlChar *val);
-
- int
+XMLPUBFUN int
                 xmlStrcmp                (const xmlChar *str1,
                                          const xmlChar *str2);
-/*
-XMLPUBFUN int
-_xmlStrcmp(const xmlChar* str1,
-   const xmlChar* str2);
-*/
-
-
 XMLPUBFUN int
                 xmlStrncmp               (const xmlChar *str1,
                                          const xmlChar *str2,

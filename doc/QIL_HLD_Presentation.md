@@ -30,8 +30,9 @@ Software engineers and manufacturing teams use QIL to flash custom ROMs, firmwar
 - UFS (Universal Flash Storage)
 - eMMC (embedded MultiMediaCard)
 - NAND flash memory
-- SPINOR (SPI NOR Flash)
 - NVMe (Non-Volatile Memory Express)
+- SPINOR (SPI NOR Flash)
+- SATA
 
 ---
 
@@ -201,8 +202,7 @@ From no validation (mode 0) through full binary readback + SHA256 comparison (mo
 | **Language** | C++17 | All production source code | Modern C++ standards throughout |
 | **Build System** | CMake 3.15+ | Cross-platform build configuration | Out-of-tree builds; multi-platform targets |
 | **USB Library** | libusb 1.0.27 | Cross-platform USB I/O | LGPL-2.1; dynamically linked |
-| **XML Parsing** | libxml2 + libiconv | Firehose command parsing | `rawprogram.xml` / `patch.xml` |
-| **Compression** | liblzma · libz | Image compression support | Transparent decompression during transfer |
+| **XML Parsing** | libxml2 | Firehose command parsing | `rawprogram.xml` / `patch.xml`; both Windows and Linux builds statically link libxml2 with iconv, zlib, and liblzma excluded |
 | **Logging** | kLogger | Structured log output | Header-only custom library |
 | **Windows Build** | MSVC v142 (VS 2019) | Windows x64 & ARM64 compilation | WDK for driver-level USB access |
 | **Linux Build** | GCC / G++ | Linux x86_64 compilation | Kernel USB drivers (CDC/ACM) |
@@ -281,7 +281,7 @@ Top-level SDK façade. Coordinates discovery and transfer, providing a single in
 | Architecture tiers | **5** | Layered architecture from CLI to hardware |
 | Protocol stages | **2** | SAHARA bootstrap → Firehose transfer |
 | Platform targets | **3** | Windows x64, ARM64, Linux x86_64 |
-| Flash storage types | **5** | UFS, eMMC, NAND, SPINOR, NVMe |
+| Flash storage types | **6** | UFS, eMMC, NAND, NVMe, SPINOR, SATA |
 | CLI commands | **9** | Covering full device lifecycle |
 | Validation modes | **4** | From none to full SHA256 readback |
 

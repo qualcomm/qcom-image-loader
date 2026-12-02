@@ -1,0 +1,3 @@
+8be62d042d4e6566e4fe7cbd56c7a0bfd1581846809cb493cdf810cdd582a328  build/ARM64/libxml2-static.lib
+798818e6e17e5db650d019ad95ac863a8ff22ec4c08d4eff6463eedf35ea951d  build/Win32/libxml2-static.lib
+a173ed5bf8050cddc9a0f2b6f1e5479c0b006b8f07e740d9f18ac62529040b98  build/x64/libxml2-static.lib

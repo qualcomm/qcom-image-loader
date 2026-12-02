@@ -231,7 +231,7 @@
  *
  * Whether iconv support is available
  */
-#if 1
+#if 0
 #define LIBXML_ICONV_ENABLED
 #endif
 
@@ -249,7 +249,7 @@
  *
  * Whether ISO-8859-* support is made available in case iconv is not
  */
-#if 0
+#if 1
 #define LIBXML_ISO8859X_ENABLED
 #endif
 
@@ -327,7 +327,7 @@
  *
  * Whether the Zlib support is compiled in
  */
-#if 1
+#if 0
 #define LIBXML_ZLIB_ENABLED
 #endif
 
@@ -336,10 +336,8 @@
  *
  * Whether the Lzma support is compiled in
  */
-#if 1
-#if defined(_MSC_VER) && _MSC_VER >= 1800 // VS2013 or later
+#if 0
 #define LIBXML_LZMA_ENABLED
-#endif
 #endif
 
 #include <libxml/xmlexports.h>

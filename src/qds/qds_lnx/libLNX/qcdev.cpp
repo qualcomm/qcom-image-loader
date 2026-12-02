@@ -1,15 +1,5 @@
 // Copyright (c) Qualcomm Technologies, Inc. and/or its subsidiaries.
 // SPDX-License-Identifier: BSD 3-Clause Clear License
-/*
-* Copyright (c) 2022 Qualcomm Technologies, Inc.  All Rights Reserved.
-
- * Qualcomm Technologies Proprietary and Confidential.
-
- *
-
- * Not a Contribution.
- */
- 
  /*
  * Copyright (c) 2017-2019 Cisco and/or its affiliates.
  * Licensed under the Apache License, Version 2.0 (the "License");

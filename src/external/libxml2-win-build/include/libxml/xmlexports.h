@@ -26,7 +26,6 @@
   #define XMLPUBLIC
 #endif /* platform switch */
 
-
 #define XMLPUBFUN XMLPUBLIC
 
 #define XMLPUBVAR XMLPUBLIC extern
