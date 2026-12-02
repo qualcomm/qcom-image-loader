@@ -53,29 +53,32 @@ with a modified version without rebuilding qil.
 
 | Obligation | How qil handles it |
 |---|---|
-| A. Prominent notice | `README.md` has a "Third-party components" section pointing at `THIRD_PARTY_NOTICES.md`. Every binary release (GitHub Releases asset) includes both files. |
-| B. LGPL text | `LICENSES/libusb-1.0-LGPL-2.1.txt` is in the repo and bundled into every binary release by the release workflow. |
-| C. libusb source access | `THIRD_PARTY_NOTICES.md` gives the exact libusb release tag. The version is unmodified, so the upstream tag URL satisfies §6 §4. If qil ever patches libusb, those patches must be placed under `src/qds/libusb/patches/` and the notice file updated. |
+| A. Prominent notice | `README.md` has a "Third-party components" section pointing at `THIRD_PARTY_NOTICES.md`. The current binary ZIP contains `README.md`, but not `THIRD_PARTY_NOTICES.md`. |
+| B. LGPL text | Each binary distribution must include the verbatim LGPL-2.1 text. The current binary ZIP does not include it. This repository does not store a copy; obtain it from the [GNU Project](https://www.gnu.org/licenses/old-licenses/lgpl-2.1.txt) when preparing release artifacts. |
+| C. libusb source access | `THIRD_PARTY_NOTICES.md` in the source repository gives the exact libusb release tag; that notices file is not in the current ZIP. The version is unmodified, so the upstream tag URL satisfies §6 §4. If qil ever patches libusb, those patches must be placed under `src/qds/libusb/patches/` and the notice file updated. |
 | D. Relink ability (§6(b)) | Auto-satisfied via dynamic linking: the user can replace `libusb-1.0.dll` (Windows) or `libusb-1.0.so` (Linux) with a modified version without relinking qil. |
 | E. No obstruction | qil does not check any signature/hash of `libusb-1.0.dll` / `libusb-1.0.so` at runtime. |
 
-### What qil ships in every release
+### Current binary ZIP contents
 
-Every release artifact (installer, zip, tarball) must contain:
+The current binary ZIP contains:
 
 ```
-<artifact root>/
-├── qil.exe (or qil)
-├── LICENSE.txt                         (qil's own BSD-3-Clause-Clear)
-├── THIRD_PARTY_NOTICES.md
-└── LICENSES/
-    └── libusb-1.0-LGPL-2.1.txt
+<zip root>/
+├── qil.exe
+├── README.md
+└── RELEASE_NOTES.md
 ```
+
+The ZIP currently contains neither `THIRD_PARTY_NOTICES.md` nor the LGPL-2.1
+license text. The release requirements in the table above remain applicable
+to distributions of qil with libusb.
 
 Since qil now dynamically links libusb, releases that ship
 `libusb-1.0.dll` (Windows) or `libusb-1.0.so` (Linux) alongside the
-binary are also distributing libusb bits and must include the same
-three files next to the shared library.
+binary are also distributing libusb bits. Those distributions must
+provide the prominent notice and LGPL-2.1 text described above. The
+current binary ZIP does not contain the LGPL-2.1 text.
 
 ---
 
@@ -146,8 +149,9 @@ means:
 
 - Bumping the vendored libusb version
   - Update the tag / URL in `THIRD_PARTY_NOTICES.md`.
-  - Re-fetch the upstream `COPYING` and replace
-    `LICENSES/libusb-1.0-LGPL-2.1.txt` with the new verbatim copy.
+  - Verify the upstream `COPYING` license and update the license source
+    link in `THIRD_PARTY_NOTICES.md`. Do not add a license-text copy to
+    this repository.
   - Update any release-notes boilerplate that quotes the version.
 - Applying a local patch to libusb
   - Put the patch under `src/qds/libusb/patches/NNNN-<description>.patch`.

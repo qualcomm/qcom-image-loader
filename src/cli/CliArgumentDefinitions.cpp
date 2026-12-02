@@ -252,7 +252,8 @@ void CliArgumentDefinitions::initialize()
 
    argumentDefinitions["erase"] = {
       "erase",
-      "Specify enabling erasure of a specific partition before download",
+      "Enable partition erase before download or include erase commands "
+      "during VIP digest generation",
       ArgumentType::FLAG,
       ArgumentCategory::DOWNLOAD_OPTIONS,
       "",
@@ -271,7 +272,7 @@ void CliArgumentDefinitions::initialize()
       ArgumentType::STRING,
       ArgumentCategory::DOWNLOAD_OPTIONS,
       "",
-      {"UFS", "EMMC", "NAND", "SPINOR"},
+      {"UFS", "EMMC", "NAND", "NVME", "SPINOR", "SATA"},
       false,
       "qil --flash-build --device=12345 --build=/path/to/build "
       "--memory-type=UFS --reset=true --erase",
@@ -288,7 +289,7 @@ void CliArgumentDefinitions::initialize()
       ArgumentType::BOOLEAN,
       ArgumentCategory::DOWNLOAD_OPTIONS,
       "",
-      {},
+      {"true", "false", "1", "0", "YES", "NO"},
       false,
       "qil --flash-build --device=12345 --build=/path/to/build "
       "--memory-type=UFS --reset=true",
@@ -454,8 +455,8 @@ void CliArgumentDefinitions::initialize()
 
    argumentDefinitions["partition-index"] = {
       "partition-index",
-      "Comma-separated list of partition indexes to erase during download, "
-      "erase partition only or get flash info",
+      "Comma-separated partition indexes for download or VIP digest erases, "
+      "partition erase, or flash-info queries",
       ArgumentType::STRING_LIST,
       ArgumentCategory::ADVANCED_OPTIONS,
       "0,1,2,4,5 for UFS; 0 for eMMC",
@@ -931,6 +932,7 @@ void CliArgumentDefinitions::initialize()
        {
           argumentDefinitions["slot"],
           argumentDefinitions["erase"],
+          argumentDefinitions["partition-index"],
           argumentDefinitions["cdt"],
           argumentDefinitions["validation-mode"],
           argumentDefinitions["raw-program"],
@@ -941,7 +943,8 @@ void CliArgumentDefinitions::initialize()
           argumentDefinitions["port-trace"]
        },
        "qil --create-flash-build-vip-digest --build=/path/to/build "
-       "--memory-type=UFS --out=/output/path --erase --reset=true",
+       "--memory-type=UFS --out=/output/path --erase "
+       "--partition-index=0,1,2,4,5,6 --reset=true",
        CliOptions::CommandType::CREATE_VIP_DIGEST,
        nullptr},
       {"create-ufs-provision-vip-digest",

@@ -85,7 +85,22 @@ if(UNIX)
 		message(FATAL_ERROR "libuuid not found. Install with: sudo apt-get install uuid-dev")
 	endif()
 
-	pkg_check_modules(LIBXML2 REQUIRED libxml-2.0)
+	# Use locally built libxml2 static library
+	set(LIBXML2_LIN_BUILD_DIR "${CMAKE_CURRENT_SOURCE_DIR}/src/external/libxml2-lin-build")
+
+	# The bundled libxml2 is built without iconv, zlib, or liblzma.
+	set(LIBXML2_INCLUDE_DIRS
+		"${LIBXML2_LIN_BUILD_DIR}/include"
+	)
+
+	# The Linux bundle contains one Release archive for x86_64.
+	set(LIBXML2_LIBRARIES
+		"${LIBXML2_LIN_BUILD_DIR}/build/x86_64/libxml2-static.a"
+	)
+	set(LIBXML2_INCLUDE_DIR "${LIBXML2_INCLUDE_DIRS}")
+	set(LIBXML2_LIBRARY "${LIBXML2_LIBRARIES}")
+
+	# LIBXML_STATIC will be added per-target below
 elseif(WIN32)
 	# Use locally built libxml2 static library
 	set(LIBXML2_WIN_BUILD_DIR "${CMAKE_CURRENT_SOURCE_DIR}/src/external/libxml2-win-build")
@@ -99,18 +114,14 @@ elseif(WIN32)
 		set(LIBXML2_LIB_DIR "${LIBXML2_WIN_BUILD_DIR}/build/x64")
 	endif()
 
-	# Set include directories (including iconv dependency)
+	# The bundled libxml2 is built without iconv, zlib, or liblzma.
 	set(LIBXML2_INCLUDE_DIRS
 		"${LIBXML2_WIN_BUILD_DIR}/include"
-		"${CMAKE_CURRENT_SOURCE_DIR}/src/external/libiconv-win-build/include"
 	)
 
-	# Set library files (static linking requires all dependencies)
+	# The Windows bundle contains one Release archive per architecture.
 	set(LIBXML2_LIBRARIES
 		"${LIBXML2_LIB_DIR}/libxml2-static.lib"
-		"${LIBXML2_LIB_DIR}/libiconv-static.lib"
-		"${LIBXML2_LIB_DIR}/liblzma-static.lib"
-#		"${LIBXML2_LIB_DIR}/libz-static.lib"
 	)
     set(LIBXML2_INCLUDE_DIR "${LIBXML2_INCLUDE_DIRS}")
     set(LIBXML2_LIBRARY "${LIBXML2_LIBRARIES}")
@@ -209,8 +220,12 @@ if(UNIX)
         "${EXTERNAL_QDS_DIR}/qds_lnx/libLNX/QdIoQmi.cpp"
     )
     target_include_directories(QcDevice PRIVATE ${LIBUSB_INCLUDE_DIRS})
+    # QcDevice is the only code that calls udev_*/uuid_*/libusb_*, so these are
+    # its own deps. Declaring them here makes consumers link them *after*
+    # QcDevice, which --as-needed requires to emit a DT_NEEDED for libudev in
+    # the shared SDK.
     target_link_libraries(QcDevice PRIVATE
-        ${LIBUSB_LIBRARIES} ${UDEV_LIBRARY} Threads::Threads ${CMAKE_DL_LIBS}
+        ${LIBUSB_LIBRARIES} ${UDEV_LIBRARY} ${UUID_LIBRARY} Threads::Threads ${CMAKE_DL_LIBS}
     )
     target_compile_options(QcDevice PRIVATE -fpermissive -Wno-narrowing -Wno-write-strings)
     target_compile_definitions(QcDevice PRIVATE TOOLS_TARGET_LINUX)
@@ -285,6 +300,7 @@ function(qil_configure_sdk_target target)
 
 	# Platform-specific library configuration
 	if(UNIX)
+		target_compile_definitions(${target} PRIVATE LIBXML_STATIC)
 		# AddressSanitizer flags for Debug builds
 		if(CMAKE_BUILD_TYPE STREQUAL "Debug")
 			target_compile_options(${target} PRIVATE -fPIC -fpermissive -fsanitize=address -fno-omit-frame-pointer -g)
@@ -293,14 +309,14 @@ function(qil_configure_sdk_target target)
 			target_compile_options(${target} PRIVATE -fPIC -fpermissive)
 		endif()
 		target_compile_definitions(${target} PRIVATE TOOLS_TARGET_LINUX)
+		# udev/uuid/libusb come transitively from QcDevice (after it on the link
+		# line). Re-listing them here would, under CMake keep-first dedup, pin
+		# them before QcDevice and drop libudev from the shared SDK under
+		# --as-needed (missing DT_NEEDED -> unresolved udev_* symbols).
 		target_link_libraries(${target} PUBLIC
-			${LIBUSB_LIBRARIES}
-			${UDEV_LIBRARY}
 			${UUID_LIBRARY}
 			${LIBXML2_LIBRARIES}
 			pthread
-			uuid
-			udev
 			kLogger
 		)
 		# QcDevice provides the device-access layer this library calls directly. As a
@@ -312,9 +328,8 @@ function(qil_configure_sdk_target target)
 		target_link_libraries(${target} PUBLIC
 			${LIBXML2_LIBRARIES}
 			ws2_32
+			bcrypt  # libxml2 uses BCryptGenRandom for its hash seed.
 			kernel32  # Required for Windows API calls (GetFileAttributesA, GetConsoleScreenBufferInfo, CreateProcessW, etc.)
-			"${LIBXML2_LIB_DIR}/libz-static.lib"
-			"${LIBXML2_LIB_DIR}/liblzma-static.lib"
 			kLogger
 		)
 		# QcDevice provides the device-access layer this library calls directly. As a
@@ -347,6 +362,13 @@ set_target_properties(SoftwareDownloadLib PROPERTIES
 # --- Shared flavour: for SDK consumers, emitted into dll/ --------------
 add_library(SoftwareDownloadLibShared SHARED ${SOFTWAREDOWNLOAD_SOURCES})
 qil_configure_sdk_target(SoftwareDownloadLibShared)
+
+# Fail the link on any unresolved symbol so a missing runtime dependency
+# (such as libudev) can never ship undetected. Skipped for Debug/ASan builds,
+# whose runtime symbols resolve at load time.
+if(UNIX AND NOT CMAKE_BUILD_TYPE STREQUAL "Debug")
+    string(APPEND CMAKE_SHARED_LINKER_FLAGS " -Wl,-z,defs")
+endif()
 
 # Shared is the default for QIL_API, so consumers need nothing defined to get
 # __declspec(dllimport) / default visibility. QIL_DLL_EXPORTS is PRIVATE so
@@ -418,12 +440,8 @@ if(WIN32)
         Wtsapi32 Userenv Rpcrt4 Setupapi Shlwapi
         $<IF:$<CONFIG:Debug>,msvcrtd,msvcrt>
         ws2_32
+        bcrypt
         kLogger)
-    # Apply WHOLEARCHIVE flag using target_link_options
-    target_link_options(qil PRIVATE
-        "/WHOLEARCHIVE:${LIBXML2_LIB_DIR}/libxml2-static.lib"
-        "/WHOLEARCHIVE:${LIBXML2_LIB_DIR}/libiconv-static.lib"
-    )
 elseif(UNIX)
     # Remove static linking of libstdc++ to avoid heap corruption with dynamic libraries
     # set(CMAKE_EXE_LINKER_FLAGS "${CMAKE_EXE_LINKER_FLAGS} -static-libgcc -static-libstdc++")
@@ -440,5 +458,5 @@ elseif(UNIX)
         ${LIBXML2_LIBRARIES}
         pthread dl uuid udev
         kLogger)
-    target_compile_definitions(qil PRIVATE TOOLS_TARGET_LINUX)
+    target_compile_definitions(qil PRIVATE TOOLS_TARGET_LINUX LIBXML_STATIC)
 endif()

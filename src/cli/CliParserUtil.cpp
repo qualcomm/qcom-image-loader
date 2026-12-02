@@ -48,6 +48,10 @@ QC::MemoryType::type CliParserUtil::parseMemoryType(const std::string& value)
    {
       return QC::MemoryType::MEMORY_TYPE_NAND;
    }
+   else if(upper == "NVME")
+   {
+      return QC::MemoryType::MEMORY_TYPE_NVME;
+   }
    else if(upper == "SPINOR")
    {
       return QC::MemoryType::MEMORY_TYPE_SPINOR;
@@ -59,7 +63,7 @@ QC::MemoryType::type CliParserUtil::parseMemoryType(const std::string& value)
    QC_THROW_CMDLINE_ERROR(
       QC::Common::Exception::INVALID_PARAMETERS,
       "memory-type",
-      "Invalid MEMORYTYPE: " + value + " (expected UFS, EMMC, NAND, SPINOR, or SATA)"
+      "Invalid MEMORYTYPE: " + value + " (expected UFS, EMMC, NAND, NVME, SPINOR, or SATA)"
    );
 }
 

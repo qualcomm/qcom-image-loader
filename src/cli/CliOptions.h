@@ -228,6 +228,12 @@ public:
             {
                throw std::invalid_argument("Missing required parameter: --build");
             }
+            if(downloadBuildOptions.__isset.partitionIndexList && !downloadBuildOptions.__isset.erase)
+            {
+               throw std::invalid_argument("Missing required parameter: "
+                                           "--erase while --partition-index "
+                                           "is set");
+            }
             if((!downloadBuildOptions.__isset.rawXmlList || downloadBuildOptions.rawXmlList.empty()) &&
                !downloadBuildOptions.__isset.ufsProvisioningPath)
             {

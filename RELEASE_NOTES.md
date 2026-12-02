@@ -1,5 +1,26 @@
 # QIL Release Notes
 
+## v1.5.2
+
+### New Features
+
+- **Partition-specific VIP digests**: Added `--partition-index` to `--create-flash-build-vip-digest` to select which partitions receive erase commands
+
+### Bug Fixes
+
+- **NVMe build flashing**: Fixed CLI validation so `--flash-build` accepts `--memory-type=NVME` and displays the selected memory type correctly
+- **Sahara receive-buffer safety**: Fixed buffer accounting and offset update order to prevent an out-of-bounds read while receiving Sahara data
+
+### Build & Packaging
+
+- **Bundled Linux libxml2**: Replaced the system libxml2 dependency with bundled static libxml2 2.13.5 and removed `libxml2-dev` from Linux build prerequisites. The supplied Linux archive targets x86_64
+- **Reduced libxml2 dependencies**: Removed the bundled libiconv, zlib, and liblzma libraries; bundled libxml2 builds disable those optional features
+- **Linux shared SDK dependency**: Fixed CMake linkage so the shared SDK includes its required `libudev` runtime dependency; unresolved symbols now fail the link to catch missing dependencies during the build
+
+### Compatibility
+
+- XML in encodings requiring iconv and gzip/XZ-compressed XML are unsupported by the bundled libxml2
+
 ## v1.5.1
 
 ### New Features

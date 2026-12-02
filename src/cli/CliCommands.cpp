@@ -469,6 +469,9 @@ void CliCommands::printDownloadOptions(const QC::DownloadBuildOptions downloadOp
       case QC::MemoryType::MEMORY_TYPE_NAND:
          memoryTypeString << "NAND";
          break;
+      case QC::MemoryType::MEMORY_TYPE_NVME:
+         memoryTypeString << "NVME";
+         break;
       case QC::MemoryType::MEMORY_TYPE_SPINOR:
          memoryTypeString << "SPINOR";
          break;
