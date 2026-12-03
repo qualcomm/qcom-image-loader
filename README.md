@@ -117,9 +117,15 @@ Qualcomm Image Loader (QIL) is a tool for building and managing Qualcomm device 
    cmake .. -DCMAKE_BUILD_TYPE=Release 
    cmake --build .
    ```
-### Build Output 
+### Build Output
+
+#### Linux (x86_64)
 
 `build/Linux/x86_64/Release/bin/`
+
+#### Linux (ARM64)
+
+`build/Linux/aarch64/Release/bin/`
 
 ## Project Structure
 ```

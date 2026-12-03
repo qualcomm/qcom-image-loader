@@ -4,7 +4,7 @@ set -euo pipefail
 usage() {
     echo "Usage: $0 -s <source-directory> [-p <platform>] [-t]" >&2
     echo "  -s  Path to the upstream libxml2 v2.13.5 checkout (required)" >&2
-    echo "  -p  Target platform, currently only 'x86_64' is supported (default: x86_64)" >&2
+    echo "  -p  Target platform: x86_64 or aarch64 (default: x86_64; must match host architecture)" >&2
     echo "  -t  Run the upstream Release test suite after building" >&2
     exit 1
 }
@@ -23,8 +23,18 @@ while getopts ":s:p:t" opt; do
 done
 
 [[ -z "$source_directory" ]] && usage
-if [[ "$platform" != "x86_64" ]]; then
-    echo "Unsupported platform: $platform (only x86_64 is supported)" >&2
+if [[ "$platform" != "x86_64" && "$platform" != "aarch64" ]]; then
+    echo "Unsupported platform: $platform (supported: x86_64, aarch64)" >&2
+    exit 1
+fi
+
+host_platform="$(uname -m)"
+case "$host_platform" in
+    amd64) host_platform="x86_64" ;;
+    arm64) host_platform="aarch64" ;;
+esac
+if [[ "$host_platform" != "$platform" ]]; then
+    echo "Requested platform '$platform' does not match native host '$host_platform'; this script does not cross-compile." >&2
     exit 1
 fi
 

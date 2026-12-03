@@ -18,6 +18,7 @@ HTTP support remains enabled, matching the Windows bundle.
 | Platform | Release |
 | --- | --- |
 | x86_64 | `build/x86_64/libxml2-static.a` |
+| aarch64 | `build/aarch64/libxml2-static.a` |
 
 Only a Release archive is supplied. QIL's CMake project uses the architecture's
 archive directly, without a configuration subdirectory.
@@ -36,7 +37,8 @@ cause a subsequent rebuild to produce a different hash.
 ## Rebuild
 
 Prerequisites: Git, CMake 3.16+, a C compiler, and `make`. Run from a Linux
-x86_64 host.
+host matching the requested target architecture (`x86_64` or `aarch64`); the
+script does not cross-compile.
 The script requires the exact upstream revision and rejects tracked source edits.
 
 ```bash
@@ -44,10 +46,10 @@ git clone --depth 1 --branch v2.13.5 https://github.com/GNOME/libxml2.git /tmp/l
 ./src/external/libxml2-lin-build/rebuild.sh -s /tmp/libxml2-src -t
 ```
 
-If the checkout already exists, use it directly. `-p x86_64` selects the
-target platform (currently the only supported value). The script builds and
-copies only the Release archive, and runs the upstream Release test suite
-when `-t` is specified.
+If the checkout already exists, use it directly. `-p x86_64` or `-p aarch64`
+selects the target platform, which must match the host. The script builds and
+copies only the Release archive, and runs the upstream Release test suite when
+`-t` is specified.
 
 The explicit dependency options are `LIBXML2_WITH_ICONV=OFF`,
 `LIBXML2_WITH_LZMA=OFF`, `LIBXML2_WITH_ZLIB=OFF`, and `LIBXML2_WITH_ICU=OFF`.
