@@ -85,18 +85,31 @@ if(UNIX)
 		message(FATAL_ERROR "libuuid not found. Install with: sudo apt-get install uuid-dev")
 	endif()
 
-	# Use locally built libxml2 static library
+	# Use the locally built libxml2 static library matching this target architecture.
 	set(LIBXML2_LIN_BUILD_DIR "${CMAKE_CURRENT_SOURCE_DIR}/src/external/libxml2-lin-build")
+	string(TOLOWER "${CMAKE_SYSTEM_PROCESSOR}" LIBXML2_LIN_ARCH)
+	if(LIBXML2_LIN_ARCH STREQUAL "amd64")
+		set(LIBXML2_LIN_ARCH "x86_64")
+	elseif(LIBXML2_LIN_ARCH STREQUAL "arm64")
+		set(LIBXML2_LIN_ARCH "aarch64")
+	endif()
+	if(NOT LIBXML2_LIN_ARCH MATCHES "^(x86_64|aarch64)$")
+		message(FATAL_ERROR "Linux libxml2 bundle does not support architecture '${CMAKE_SYSTEM_PROCESSOR}'")
+	endif()
 
 	# The bundled libxml2 is built without iconv, zlib, or liblzma.
 	set(LIBXML2_INCLUDE_DIRS
 		"${LIBXML2_LIN_BUILD_DIR}/include"
 	)
 
-	# The Linux bundle contains one Release archive for x86_64.
 	set(LIBXML2_LIBRARIES
-		"${LIBXML2_LIN_BUILD_DIR}/build/x86_64/libxml2-static.a"
+		"${LIBXML2_LIN_BUILD_DIR}/build/${LIBXML2_LIN_ARCH}/libxml2-static.a"
 	)
+	if(NOT EXISTS "${LIBXML2_LIBRARIES}")
+		message(FATAL_ERROR
+			"Missing ${LIBXML2_LIN_ARCH} libxml2 archive: ${LIBXML2_LIBRARIES}. "
+			"Build it with src/external/libxml2-lin-build/rebuild.sh -s <libxml2-2.13.5-source> -p ${LIBXML2_LIN_ARCH}.")
+	endif()
 	set(LIBXML2_INCLUDE_DIR "${LIBXML2_INCLUDE_DIRS}")
 	set(LIBXML2_LIBRARY "${LIBXML2_LIBRARIES}")
 
